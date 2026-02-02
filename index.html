@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Will you be my Valentine?</title>
 
-  <!-- WhatsApp preview -->
+  <!-- WhatsApp Preview -->
   <meta property="og:title" content="Sameeksha, will you be my Valentine? 💖">
-  <meta property="og:description" content="I made something special for you… open it 🥰">
+  <meta property="og:description" content="I made something special just for you… tap to open 🥰">
   <meta property="og:type" content="website">
 
   <!-- Confetti -->
@@ -52,12 +52,6 @@
       box-shadow: 0 18px 60px rgba(0,0,0,.15);
     }
 
-    .art {
-      width: min(260px, 80vw);
-      margin: 0 auto 10px;
-      display: block;
-    }
-
     h1 {
       font-size: clamp(26px, 4vw, 44px);
       margin: 12px 0 18px;
@@ -68,14 +62,14 @@
       width: min(520px, 92%);
       height: 150px;
       margin: 0 auto;
-      touch-action: none;
+      touch-action: none; /* important for WhatsApp */
     }
 
     button {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      padding: 16px 24px;
+      padding: 16px 26px;
       font-size: 18px;
       font-weight: 800;
       border-radius: 999px;
@@ -83,7 +77,7 @@
       cursor: pointer;
       box-shadow: 0 10px 24px rgba(0,0,0,.14);
       user-select: none;
-      transition: transform .18s ease-out, background .12s ease;
+      transition: transform .2s ease, background .15s ease;
     }
 
     #yesBtn {
@@ -97,14 +91,14 @@
       background: var(--yesHover);
     }
 
-    /* 🔒 NO IS UNCLICKABLE */
+    /* 🔒 NO = UNTOUCHABLE */
     #noBtn {
       left: 62%;
       background: #e5e7eb;
       color: #111827;
       pointer-events: none;
-      transition: left .15s linear, top .15s linear;
       will-change: left, top;
+      transition: left .15s linear, top .15s linear;
     }
 
     .hint {
@@ -115,7 +109,7 @@
 
     .result {
       display: none;
-      margin-top: 18px;
+      margin-top: 20px;
       animation: pop .35s ease;
     }
 
@@ -130,22 +124,6 @@
   <canvas id="confettiCanvas"></canvas>
 
   <main class="card">
-    <!-- Cute animal -->
-    <svg class="art" viewBox="0 0 320 240">
-      <path d="M160 40
-               C200 10 280 40 260 120
-               C260 180 200 210 160 210
-               C120 210 60 180 60 120
-               C40 40 120 10 160 40Z"
-            fill="#f2a97b"/>
-      <circle cx="130" cy="120" r="8"/>
-      <circle cx="190" cy="120" r="8"/>
-      <path d="M160 135
-               C155 140 155 145 160 150
-               C165 145 165 140 160 135Z"
-            fill="#ff5f8f"/>
-    </svg>
-
     <h1>Sameeksha, will you be my Valentine? 💖</h1>
 
     <section class="button-zone" id="zone">
@@ -153,11 +131,15 @@
       <button id="noBtn">No</button>
     </section>
 
-    <div class="hint">Try pressing “No” 😈</div>
+    <div class="hint">Try tapping “No” 😈</div>
 
     <section class="result" id="result">
       <h2>You’re officially my Valentine 💘</h2>
-      <img src="https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif" width="280">
+      <img
+        src="https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif"
+        width="260"
+        alt="Celebration"
+      />
     </section>
   </main>
 
@@ -168,7 +150,7 @@
     const result = document.getElementById("result");
     const confettiCanvas = document.getElementById("confettiCanvas");
 
-    /* CONFETTI */
+    /* CONFETTI SETUP */
     function resizeConfetti() {
       const dpr = window.devicePixelRatio || 1;
       confettiCanvas.width = innerWidth * dpr;
@@ -198,11 +180,11 @@
     /* YES GROWS */
     let yesScale = 1;
     function growYes() {
-      yesScale = Math.min(2.2, yesScale + 0.1);
+      yesScale = Math.min(2.3, yesScale + 0.1);
       yesBtn.style.transform = `translateY(-50%) scale(${yesScale})`;
     }
 
-    /* 🔥 NO TELEPORTS INSTANTLY */
+    /* 🔥 NO TELEPORT (WHATSAPP SAFE) */
     function teleportNo() {
       const z = zone.getBoundingClientRect();
       const b = noBtn.getBoundingClientRect();
@@ -212,15 +194,15 @@
       const y = Math.random() * (z.height - b.height - pad * 2) + pad;
 
       noBtn.style.left = x + "px";
-      noBtn.style.top = y + "px";
+      noBtn.style.top  = y + "px";
 
       growYes();
     }
 
-    /* Trigger on ANY attempt */
-    zone.addEventListener("pointermove", teleportNo);
+    /* Trigger on any finger movement */
     zone.addEventListener("touchstart", teleportNo);
     zone.addEventListener("touchmove", teleportNo);
+    zone.addEventListener("pointermove", teleportNo);
 
     /* YES CLICK */
     yesBtn.addEventListener("click", () => {
